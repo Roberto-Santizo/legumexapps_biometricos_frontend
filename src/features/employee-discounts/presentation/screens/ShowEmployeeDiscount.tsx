@@ -1,7 +1,7 @@
 import { CustomFilledButton, Spinner, ZoomablePhoto, useNotification, useRoles } from "@/features/shared/shared";
 import { DiscountAmount, employeeDiscountsRepositoryProvider, formatDiscountLongDate } from "@/features/employee-discounts/employee-discounts";
 import { FeatureRoles } from "@/features/auth/auth";
-import { employeeFullName, useEmployeeByPin } from "@/features/employees/employees";
+import { employeeFullName, employeePosition, useEmployeeByPin } from "@/features/employees/employees";
 import { ArrowLeft, CalendarDays, EditIcon, Trash2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
@@ -92,7 +92,7 @@ export function ShowEmployeeDiscount() {
                 <h1 className="text-xl font-semibold text-balance text-slate-900 dark:text-gray-100">{name ?? 'Trabajador no encontrado'}</h1>
               )}
               <p className="mt-1 text-sm tabular-nums text-slate-500 dark:text-gray-400">
-                PIN {data.code}{employee?.position_id ? ` · ${employee.position}` : ''}
+                PIN {data.code}{employee && employeePosition(employee) ? ` · ${employeePosition(employee)}` : ''}
               </p>
             </div>
           </div>

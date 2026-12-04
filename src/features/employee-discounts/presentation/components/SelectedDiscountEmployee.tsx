@@ -1,5 +1,5 @@
 import { ZoomablePhoto } from "@/features/shared/shared";
-import { employeeFullName, useEmployeeByPin } from "@/features/employees/employees";
+import { employeeFullName, employeePosition, useEmployeeByPin } from "@/features/employees/employees";
 
 // Tarjeta amplia del trabajador elegido: la foto se puede tocar para verla en grande y confirmar que es la persona correcta
 export function SelectedDiscountEmployee({ pin }: { pin: string }) {
@@ -39,7 +39,7 @@ export function SelectedDiscountEmployee({ pin }: { pin: string }) {
           <dt className="text-slate-500 dark:text-gray-400">Departamento</dt>
           <dd className="truncate font-medium text-slate-800 dark:text-gray-200">{employee.department || '—'}</dd>
           <dt className="text-slate-500 dark:text-gray-400">Posición</dt>
-          <dd className="truncate font-medium text-slate-800 dark:text-gray-200">{employee.position_id ? employee.position : 'Sin posición asignada'}</dd>
+          <dd className="truncate font-medium text-slate-800 dark:text-gray-200">{employeePosition(employee) ?? '—'}</dd>
         </dl>
         {employee.hasPhoto && (
           <p className="mt-2 text-xs text-slate-400 dark:text-gray-500">Toque la foto para ampliarla</p>

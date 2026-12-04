@@ -2,7 +2,7 @@ import { ActionsMenu, CustomFilledButton, FilterDrawer, LoadingData, Pagination,
 import { EditIcon, EyeIcon, PlusIcon, SmileIcon } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { employeeFullName, employeesRepositoryProvider } from "@/features/employees/employees";
+import { employeeFullName, employeePosition, employeesRepositoryProvider } from "@/features/employees/employees";
 import { departmentsRepositoryProvider } from "@/features/departments/departments";
 
 // Los departamentos se buscan por nombre en el backend en lugar de cargar el catálogo completo
@@ -87,7 +87,7 @@ export function Employees() {
                 <Tr key={employee.id}>
                   <Td>{employee.pin}</Td>
                   <Td>{employeeFullName(employee)}</Td>
-                  <Td>{employee.position_id ? employee.position : '—'}</Td>
+                  <Td>{employeePosition(employee) ?? '—'}</Td>
                   <Td>{employee.department || '—'}</Td>
                   <Td>{employee.createdBy || '—'}</Td>
                   <Td>{employee.hasPhoto ? <SmileIcon className="text-green-500"/> : <SmileIcon className="text-red-500"/>}</Td>

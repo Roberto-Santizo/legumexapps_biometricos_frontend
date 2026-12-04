@@ -52,16 +52,9 @@ export function UpdatePosition() {
       <Title title="Actualización de posición" subtitle="Actualización de información relacionada a la posición" />
 
       <form className="form w-full mx-auto lg:w-2/3" noValidate onSubmit={handleSubmit(onSubmit)}>
-        {/* El backend no permite editar posiciones con un empleado asignado */}
-        {data.employee && (
-          <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-            Esta posición tiene un empleado asignado y no puede actualizarse.
-          </p>
-        )}
-
         <Form register={register} errors={errors} />
 
-        <CustomFilledButton label="Guardar Cambios" type="submit" fullWitdh={true} disabled={isPending || !!data.employee} />
+        <CustomFilledButton label="Guardar Cambios" type="submit" fullWitdh={true} disabled={isPending} />
       </form>
     </div>
   )

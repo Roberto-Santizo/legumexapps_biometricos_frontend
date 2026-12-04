@@ -11,7 +11,8 @@ export const TaskSchema = z.object({
     type: TaskTypeSchema,
     status: TaskStatusSchema,
     pin: z.coerce.string(),
-    // alta { pin, name, lastName, deptCode, accLevelIds }, movimiento { pin, position, deptCode, accLevelIds }, baja { pin, leaveType, leaveDate }
+    // alta { pin, name, lastName (posición), deptCode, accLevelIds }, movimiento { pin, position, deptCode, accLevelIds }, baja { pin, leaveType, leaveDate }
+    // Tareas anteriores al cambio de posición pueden traer position_id en payload/previous: se ignora
     payload: z.record(z.string(), z.unknown()),
     // Datos del empleado antes del movimiento; solo viene en tareas de tipo movimiento
     previous: z.record(z.string(), z.unknown()).nullish(),

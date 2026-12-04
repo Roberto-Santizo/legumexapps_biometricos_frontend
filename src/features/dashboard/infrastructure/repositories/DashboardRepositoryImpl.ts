@@ -1,4 +1,4 @@
-import { DashboardDatasource, DashboardRepository, type DashboardEmployees, type DashboardFilters, type DashboardPositions, type DashboardSummary, type DashboardTasks, type DashboardTransactions } from '@/features/dashboard/dashboard';
+import { DashboardDatasource, DashboardRepository, type DashboardEmployees, type DashboardFilters, type DashboardSummary, type DashboardTasks, type DashboardTransactions } from '@/features/dashboard/dashboard';
 
 export class DashboardRepositoryImpl implements DashboardRepository {
     constructor(private datasource: DashboardDatasource) { }
@@ -9,10 +9,6 @@ export class DashboardRepositoryImpl implements DashboardRepository {
 
     getEmployees(): Promise<DashboardEmployees> {
         return this.datasource.getEmployees();
-    }
-
-    getPositions(): Promise<DashboardPositions> {
-        return this.datasource.getPositions();
     }
 
     getTransactions(filters: DashboardFilters): Promise<DashboardTransactions> {

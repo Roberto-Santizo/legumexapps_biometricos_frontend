@@ -1,5 +1,5 @@
 import { CustomFilledButton, Spinner, Title, useNotification } from "@/features/shared/shared";
-import { Form, emptyEmployeeForm, employeeFullName, employeesRepositoryProvider, toUpdateEmployeePayload, type EmployeeForm, type UpdateEmployeePayload } from "@/features/employees/employees";
+import { Form, emptyEmployeeForm, employeeFullName, employeePosition, employeesRepositoryProvider, toUpdateEmployeePayload, type EmployeeForm, type UpdateEmployeePayload } from "@/features/employees/employees";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -30,7 +30,6 @@ export function UpdateEmployee() {
     handleSubmit,
     register,
     control,
-    setValue,
     formState: { errors },
     reset
   } = useForm<EmployeeForm>({ defaultValues: emptyEmployeeForm });
@@ -43,7 +42,6 @@ export function UpdateEmployee() {
       queryClient.invalidateQueries({ queryKey: ['getEmployees'] });
       queryClient.invalidateQueries({ queryKey: ['getEmployeeByPin', pin] });
       queryClient.invalidateQueries({ queryKey: ['getEmployeeLevels', id] });
-      queryClient.invalidateQueries({ queryKey: ['getPositions'] });
       navigate(`/empleados/${pin}`);
     },
     onError: (err) => {
@@ -56,10 +54,9 @@ export function UpdateEmployee() {
       reset({
         ...emptyEmployeeForm,
         name: data.name,
-        lastName: data.last_name ?? '',
+        lastName: employeePosition(data) ?? '',
         pin: data.pin,
         deptCode: data.departmentCode ?? '',
-        position_id: data.position_id ?? '',
         // Solo se permite un nivel: se preselecciona el primero asignado
         accLevelIds: levels[0]?.level_id ?? ''
       }, { keepDirtyValues: true });
@@ -77,10 +74,8 @@ export function UpdateEmployee() {
         <Form
           register={register}
           control={control}
-          setValue={setValue}
           errors={errors}
           isEdit={true}
-          currentPositionId={data.position_id}
           currentDepartment={`${data.department} (${data.departmentCode})`}
         />
 

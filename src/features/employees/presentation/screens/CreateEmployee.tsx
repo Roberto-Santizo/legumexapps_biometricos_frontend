@@ -13,7 +13,6 @@ export function CreateEmployee() {
     handleSubmit,
     register,
     control,
-    setValue,
     formState: { errors }
   } = useForm<EmployeeForm>({ defaultValues: emptyEmployeeForm });
 
@@ -23,8 +22,6 @@ export function CreateEmployee() {
     onSuccess: (message) => {
       notification.success(message);
       queryClient.invalidateQueries({ queryKey: ['getEmployees'] });
-      // La posición asignada deja de estar disponible
-      queryClient.invalidateQueries({ queryKey: ['getPositions'] });
       navigate('/empleados');
     },
     onError: (err) => {
@@ -36,10 +33,10 @@ export function CreateEmployee() {
 
   return (
     <div className="space-y-5">
-      <Title title="Creación de Empleado" subtitle="El PIN debe ser único y la posición no debe tener un empleado asignado" />
+      <Title title="Creación de Empleado" subtitle="El PIN debe ser único" />
 
       <form className="form w-full mx-auto lg:w-2/3" noValidate onSubmit={handleSubmit(onSubmit)}>
-        <Form register={register} control={control} setValue={setValue} errors={errors} />
+        <Form register={register} control={control} errors={errors} />
 
         <PhotoFormField control={control} />
 

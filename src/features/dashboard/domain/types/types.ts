@@ -1,11 +1,10 @@
-import { DashboardEmployeesSchema, DashboardPositionsSchema, DashboardSummarySchema, DashboardTaskSummarySchema, DashboardTasksSchema, DashboardTransactionsSchema } from "@/features/dashboard/dashboard";
+import { DashboardEmployeesSchema, DashboardSummarySchema, DashboardTaskSummarySchema, DashboardTasksSchema, DashboardTransactionsSchema } from "@/features/dashboard/dashboard";
 import type { z } from "zod";
 
 export type DashboardSummary = z.infer<typeof DashboardSummarySchema>;
 
 export type DashboardEmployees = z.infer<typeof DashboardEmployeesSchema>;
 
-export type DashboardPositions = z.infer<typeof DashboardPositionsSchema>;
 
 export type DashboardTransactions = z.infer<typeof DashboardTransactionsSchema>;
 

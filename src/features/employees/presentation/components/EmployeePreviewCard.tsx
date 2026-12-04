@@ -1,4 +1,4 @@
-import { employeeFullName, type Employee } from "@/features/employees/employees";
+import { employeeFullName, employeePosition, type Employee } from "@/features/employees/employees";
 import { useState } from "react";
 import { User } from "lucide-react";
 
@@ -29,7 +29,7 @@ export function EmployeePreviewCard({ employee }: { employee: Employee }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-900 dark:text-gray-100">{employeeFullName(employee)}</p>
         <p className="truncate text-xs text-slate-500 dark:text-gray-400">
-          PIN {employee.pin} · {employee.position_id ? employee.position : 'Sin posición asignada'}
+          PIN {employee.pin}{employeePosition(employee) ? ` · ${employeePosition(employee)}` : ''}
         </p>
       </div>
     </div>

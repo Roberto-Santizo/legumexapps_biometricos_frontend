@@ -1,4 +1,4 @@
-import type { DashboardEmployees, DashboardFilters, DashboardPositions, DashboardRepository, DashboardSummary, DashboardTasks, DashboardTransactions } from "@/features/dashboard/dashboard";
+import type { DashboardEmployees, DashboardFilters, DashboardRepository, DashboardSummary, DashboardTasks, DashboardTransactions } from "@/features/dashboard/dashboard";
 
 export class DashboardProvider {
     constructor(private repository: DashboardRepository) { }
@@ -9,10 +9,6 @@ export class DashboardProvider {
 
     getEmployees(): Promise<DashboardEmployees> {
         return this.repository.getEmployees();
-    }
-
-    getPositions(): Promise<DashboardPositions> {
-        return this.repository.getPositions();
     }
 
     getTransactions(filters: DashboardFilters = {}): Promise<DashboardTransactions> {

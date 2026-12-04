@@ -12,8 +12,6 @@ export const toEmployeePayload = (form: EmployeeForm): EmployeePayload => ({
     lastName: form.lastName.trim(),
     pin: form.pin.trim(),
     deptCode: form.deptCode,
-    // Vacío = sin posición; se omite del body
-    position_id: form.position_id || undefined,
     accLevelIds: [form.accLevelIds].flat().join(','),
     accStartTime: toZkDateTime(form.accStartTime),
     accEndTime: toZkDateTime(form.accEndTime),
@@ -27,16 +25,18 @@ export const toUpdateEmployeePayload = (form: EmployeeForm): UpdateEmployeePaylo
     return payload;
 }
 
-// En ZKBioAccess los apellidos pueden venir nulos o vacíos
-export const employeeFullName = (employee: { name: string; last_name?: string | null }) =>
-    [employee.name, employee.last_name].filter(Boolean).join(' ');
+// last_name guarda la posición, así que el nombre mostrado es solo `name`
+export const employeeFullName = (employee: { name: string }) => employee.name;
+
+// Posición del empleado: last_name (position es el mismo valor, se conserva por compatibilidad)
+export const employeePosition = (employee: { last_name?: string | null; position?: string | null }) =>
+    employee.last_name || employee.position || null;
 
 export const emptyEmployeeForm: EmployeeForm = {
     name: '',
     lastName: '',
     pin: '',
     deptCode: '',
-    position_id: '',
     accLevelIds: [],
     accStartTime: '',
     accEndTime: '',

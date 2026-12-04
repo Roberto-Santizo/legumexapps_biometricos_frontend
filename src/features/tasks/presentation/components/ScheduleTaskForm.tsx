@@ -1,12 +1,13 @@
 import { CustomFilledButton, LoadingData, TextFormField, useNotification } from "@/features/shared/shared";
 import {
-  DepartmentPositionFields, EmployeePinField, InactivationTypeField, ScheduledAtField, TaskAccessLevelsField, TaskPhotoField,
+  DepartmentSearchField, EmployeePinField, InactivationTypeField, ScheduledAtField, TaskAccessLevelsField, TaskPhotoField,
   emptyTaskForm, scheduleBounds, taskTypeLabels, tasksRepositoryProvider, toCreationTaskPayload, toInactivationTaskPayload, toMovementTaskPayload, useAccessLevelsCatalog,
   type TaskForm, type TaskPlanificationRef, type TaskType
 } from "@/features/tasks/tasks";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { PositionTextField } from "@/features/positions/positions";
 
 type FormProps = {
   // Sin planificación la tarea se programa fuera de una semana (solo exige fecha de hoy o posterior)
@@ -40,7 +41,7 @@ const useTaskForm = (planification?: TaskPlanificationRef) => useForm<TaskForm>(
 
 function CreationTaskForm({ planification, onScheduled }: FormProps) {
   const levels = useAccessLevelsCatalog();
-  const { handleSubmit, register, control, setValue, formState: { errors } } = useTaskForm(planification);
+  const { handleSubmit, register, control, formState: { errors } } = useTaskForm(planification);
   const { mutate, isPending } = useScheduleTask(
     (form) => tasksRepositoryProvider.createCreationTask(toCreationTaskPayload(form, planification?.id)),
     onScheduled
@@ -72,18 +73,11 @@ function CreationTaskForm({ planification, onScheduled }: FormProps) {
           errorMessage={errors.name?.message}
         />
 
-        <TextFormField<TaskForm>
-          label="Apellidos"
-          name="lastName"
-          placeholder="Apellidos del empleado"
-          register={register}
-          type="text"
-          validation={{ required: 'Los apellidos son requeridos' }}
-          errorMessage={errors.lastName?.message}
-        />
+        {/* La posición se guarda en last_name al ejecutar el alta */}
+        <PositionTextField<TaskForm> name="lastName" register={register} errorMessage={errors.lastName?.message} />
       </div>
 
-      <DepartmentPositionFields register={register} control={control} setValue={setValue} errors={errors} optionalPosition />
+      <DepartmentSearchField control={control} errors={errors} />
       <TaskAccessLevelsField register={register} errors={errors} items={levels} />
       <ScheduledAtField register={register} errors={errors} min={bounds.min} max={bounds.max} />
       <TaskPhotoField control={control} />
@@ -95,7 +89,7 @@ function CreationTaskForm({ planification, onScheduled }: FormProps) {
 
 function MovementTaskForm({ planification, onScheduled }: FormProps) {
   const levels = useAccessLevelsCatalog();
-  const { handleSubmit, register, control, setValue, formState: { errors } } = useTaskForm(planification);
+  const { handleSubmit, register, control, formState: { errors } } = useTaskForm(planification);
   const { mutate, isPending } = useScheduleTask(
     (form) => tasksRepositoryProvider.createMovementTask(toMovementTaskPayload(form, planification?.id)),
     onScheduled
@@ -107,7 +101,9 @@ function MovementTaskForm({ planification, onScheduled }: FormProps) {
   return (
     <form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit(form => mutate(form))}>
       <EmployeePinField register={register} control={control} errors={errors} />
-      <DepartmentPositionFields register={register} control={control} setValue={setValue} errors={errors} />
+      {/* Nueva posición: reemplaza last_name del empleado al ejecutar el movimiento */}
+      <PositionTextField<TaskForm> name="position" register={register} errorMessage={errors.position?.message} />
+      <DepartmentSearchField control={control} errors={errors} />
       <TaskAccessLevelsField register={register} errors={errors} items={levels} />
       <ScheduledAtField register={register} errors={errors} min={bounds.min} max={bounds.max} />
 

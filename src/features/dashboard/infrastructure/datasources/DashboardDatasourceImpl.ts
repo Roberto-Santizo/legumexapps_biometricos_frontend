@@ -1,7 +1,7 @@
 import { getApiErrorMessage, setQueryParams } from '@/features/shared/shared';
 import { type AxiosInstance } from 'axios';
 import type { z } from 'zod';
-import { DashboardDatasource, DashboardEmployeesSchema, DashboardPositionsSchema, DashboardSummarySchema, DashboardTasksSchema, DashboardTransactionsSchema, type DashboardEmployees, type DashboardFilters, type DashboardPositions, type DashboardSummary, type DashboardTasks, type DashboardTransactions } from '@/features/dashboard/dashboard';
+import { DashboardDatasource, DashboardEmployeesSchema, DashboardSummarySchema, DashboardTasksSchema, DashboardTransactionsSchema, type DashboardEmployees, type DashboardFilters, type DashboardSummary, type DashboardTasks, type DashboardTransactions } from '@/features/dashboard/dashboard';
 
 export class DashboardDatasourceImpl implements DashboardDatasource {
     constructor(private api: AxiosInstance) { }
@@ -12,10 +12,6 @@ export class DashboardDatasourceImpl implements DashboardDatasource {
 
     getEmployees(): Promise<DashboardEmployees> {
         return this.get('/dashboard/employees', DashboardEmployeesSchema);
-    }
-
-    getPositions(): Promise<DashboardPositions> {
-        return this.get('/dashboard/positions', DashboardPositionsSchema);
     }
 
     getTransactions(filters: DashboardFilters): Promise<DashboardTransactions> {
