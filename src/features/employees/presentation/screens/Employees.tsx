@@ -1,7 +1,7 @@
-import { ActionsMenu, CustomFilledButton, FilterDrawer, LoadingData, Pagination, Table, Tbody, Td, Th, Thead, Title, Tr, usePagination, type SelectOption } from "@/features/shared/shared";
-import { EditIcon, EyeIcon, PlusIcon, SmileIcon } from "lucide-react";
+import { ActionsMenu, CustomFilledButton, downloadBufferFile, FilterDrawer, LoadingData, Pagination, Table, Tbody, Td, Th, Thead, Title, Tr, useNotification, usePagination, type SelectOption } from "@/features/shared/shared";
+import { EditIcon, EyeIcon, FileSpreadsheet, PlusIcon, SmileIcon } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { employeeFullName, employeePosition, employeesRepositoryProvider } from "@/features/employees/employees";
 import { departmentsRepositoryProvider } from "@/features/departments/departments";
 
@@ -34,6 +34,18 @@ export function Employees() {
     enabled: !!auth_dept_id
   });
 
+  const notification = useNotification();
+  const { mutate: exportEmployees, isPending: isExporting } = useMutation({
+    mutationFn: () => employeesRepositoryProvider.exportEmployees(),
+    onSuccess: (file) => {
+      downloadBufferFile(file, `Empleados_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      notification.success('Empleados exportados correctamente');
+    },
+    onError: (err) => {
+      notification.error(err.message);
+    }
+  });
+
   return (
     <div className="space-y-5">
       <Title title="Empleados" subtitle="Listado de empleados registrados en ZKBioAccess" />
@@ -59,12 +71,23 @@ export function Employees() {
           setSearchParams={setSearchParams}
         />
 
-        <CustomFilledButton
-          label="Crear Empleado"
-          type="button"
-          icon={<PlusIcon className="text-white" />}
-          onClick={() => navigate('/empleados/crear')}
-        />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <CustomFilledButton
+            label="Exportar Empleados"
+            type="button"
+            icon={<FileSpreadsheet className="h-4 w-4 text-white" />}
+            onClick={() => exportEmployees()}
+            disabled={isExporting}
+            loading={isExporting}
+          />
+
+          <CustomFilledButton
+            label="Crear Empleado"
+            type="button"
+            icon={<PlusIcon className="text-white" />}
+            onClick={() => navigate('/empleados/crear')}
+          />
+        </div>
       </div>
 
       {isLoading && <LoadingData />}
