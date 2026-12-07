@@ -11,11 +11,8 @@ type Props = {
   onDelete: (task: Task) => void;
 }
 
-// Nombre del empleado cuando el payload lo trae (altas); en movimientos y bajas solo se conoce el PIN
-const taskSubject = (task: Task) => {
-  const name = [task.payload.name, task.payload.lastName].filter(Boolean).join(' ');
-  return name || null;
-}
+// Nombre del empleado cuando el payload lo trae (altas; lastName es la posición); en movimientos y bajas solo se conoce el PIN
+const taskSubject = (task: Task) => task.payload.name ? String(task.payload.name) : null;
 
 const columns = 'sm:grid-cols-[150px_120px_1fr_120px_40px]';
 

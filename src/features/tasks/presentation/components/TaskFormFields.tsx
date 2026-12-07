@@ -1,12 +1,11 @@
 import { DateFormField, SearchSelectFormField, TextFormField, type SelectOption } from "@/features/shared/shared";
 import { departmentsRepositoryProvider, type Department } from "@/features/departments/departments";
 import type { AccessLevel } from "@/features/access-levels/access-levels";
-import { positionsRepositoryProvider, type Position } from "@/features/positions/positions";
 import { EmployeePreviewCard, employeesRepositoryProvider } from "@/features/employees/employees";
 import { inactivationTypeLabels, type InactivationType, type TaskForm } from "@/features/tasks/tasks";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { useController, useWatch, type Control, type FieldErrors, type UseFormRegister, type UseFormSetValue } from "react-hook-form";
+import { useController, useWatch, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { ImageUp, X } from "lucide-react";
 
 type FieldProps = {
@@ -98,41 +97,8 @@ export function DepartmentField({ register, errors, items, optional = false }: S
   )
 }
 
-type PositionProps = SelectProps<Position> & {
-  // Texto de la opción vacía cuando el campo es opcional (en el alta: sin posición)
-  emptyLabel?: string;
-}
-
-export function PositionField({ register, errors, items, optional = false, emptyLabel = 'Mantener posición actual' }: PositionProps) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="position_id">
-        Posición
-      </label>
-
-      <select
-        id="position_id"
-        aria-invalid={!!errors.position_id}
-        className={errors.position_id ? 'text_form_field_error' : 'text_form_field'}
-        {...register('position_id', { required: optional ? false : 'Seleccione una posición' })}
-      >
-        <option value="" disabled={!optional}>{optional ? emptyLabel : 'Seleccione una posición'}</option>
-        {/* La disponibilidad se valida al ejecutar la tarea: una posición ocupada puede liberarse antes */}
-        {items.map(position => (
-          <option key={position.id} value={position.id}>
-            {position.name} ({position.code}){position.employee ? ` · ocupada por ${position.employee}` : ''}
-          </option>
-        ))}
-      </select>
-
-      <p className="text-red-400 text-xs">{errors.position_id?.message}</p>
-    </div>
-  )
-}
-
 // Los departamentos se buscan por nombre en el backend en lugar de cargar el catálogo completo
 const DEPARTMENTS_SEARCH_LIMIT = 20;
-const POSITIONS_LIMIT = 1000;
 
 // auth_dept_id espera el ID del departamento (el formulario de empleados usa el código)
 const searchDepartments = async (name: string): Promise<SelectOption[]> => {
@@ -140,85 +106,25 @@ const searchDepartments = async (name: string): Promise<SelectOption[]> => {
   return data.map(department => ({ value: department.id, label: `${department.name} (${department.code})` }));
 }
 
-type DepartmentPositionProps = FieldProps & {
+type DepartmentSearchProps = {
   control: Control<TaskForm>;
-  setValue: UseFormSetValue<TaskForm>;
-  // En el alta la posición es opcional
-  optionalPosition?: boolean;
+  errors: FieldErrors<TaskForm>;
 }
 
-// Departamento con búsqueda y posiciones filtradas por el código del departamento elegido
-export function DepartmentPositionFields({ register, control, setValue, errors, optionalPosition = false }: DepartmentPositionProps) {
-  const departmentId = useWatch({ control, name: 'auth_dept_id' });
-
-  // Las posiciones se filtran por código, así que se obtiene el departamento elegido
-  const { data: department, isLoading: isLoadingDepartment } = useQuery({
-    queryKey: ['getDepartmentById', departmentId],
-    queryFn: () => departmentsRepositoryProvider.getDepartmentById(departmentId),
-    enabled: !!departmentId
-  });
-
-  const deptCode = department?.code;
-
-  const { data: positions = [], isLoading: isLoadingPositions } = useQuery({
-    queryKey: ['getPositions', 'byDepartment', deptCode],
-    queryFn: () => positionsRepositoryProvider.getPositions(0, POSITIONS_LIMIT, { code: deptCode }),
-    select: (response) => response.data,
-    enabled: !!deptCode
-  });
-
-  const loading = isLoadingDepartment || isLoadingPositions;
-
+// Departamento con búsqueda por nombre; la posición es texto libre y ya no depende del departamento
+export function DepartmentSearchField({ control, errors }: DepartmentSearchProps) {
   return (
-    <>
-      <SearchSelectFormField<TaskForm>
-        label="Departamento"
-        name="auth_dept_id"
-        control={control}
-        queryKey={['getDepartments', 'byId']}
-        fetchOptions={searchDepartments}
-        placeholder="Buscar departamento por nombre"
-        emptyMessage="No se encontraron departamentos"
-        validation={{ required: 'Seleccione un departamento' }}
-        errorMessage={errors.auth_dept_id?.message}
-        // La posición elegida pertenece al departamento anterior
-        onValueChange={() => setValue('position_id', '')}
-      />
-
-      <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300" htmlFor="position_id">
-          Posición {optionalPosition && <span className="font-normal text-gray-400 dark:text-gray-500">(opcional)</span>}
-        </label>
-
-        <select
-          // Se remonta al cargar las posiciones para que react-hook-form aplique el valor actual sobre las nuevas opciones
-          key={loading ? 'loading' : deptCode}
-          id="position_id"
-          disabled={!departmentId || loading}
-          aria-invalid={!!errors.position_id}
-          className={errors.position_id ? 'text_form_field_error' : 'text_form_field'}
-          {...register('position_id', { required: optionalPosition ? false : 'Seleccione una posición' })}
-        >
-          <option value="" disabled={!optionalPosition}>
-            {!departmentId
-              ? 'Seleccione un departamento primero'
-              : loading
-                ? 'Cargando posiciones...'
-                : positions.length === 0
-                  ? 'El departamento no tiene posiciones'
-                  : optionalPosition ? 'Sin posición' : 'Seleccione una posición'}
-          </option>
-          {/* La disponibilidad se valida al ejecutar la tarea: una posición ocupada puede liberarse antes */}
-          {positions.map(position => (
-            <option key={position.id} value={position.id}>
-              {position.name} ({position.code}){position.employee ? ` · ocupada por ${position.employee}` : ''}
-            </option>
-          ))}
-        </select>
-
-        <p className="text-red-400 text-xs">{errors.position_id?.message}</p>
-      </div>
-    </>
+    <SearchSelectFormField<TaskForm>
+      label="Departamento"
+      name="auth_dept_id"
+      control={control}
+      queryKey={['getDepartments', 'byId']}
+      fetchOptions={searchDepartments}
+      placeholder="Buscar departamento por nombre"
+      emptyMessage="No se encontraron departamentos"
+      validation={{ required: 'Seleccione un departamento' }}
+      errorMessage={errors.auth_dept_id?.message}
+    />
   )
 }
 

@@ -1,5 +1,5 @@
 import { CustomFilledButton, ImageUploader, Spinner, useNotification, ZoomablePhoto } from "@/features/shared/shared";
-import { EmployeeLevels, employeeFullName, employeesRepositoryProvider, RemoveEmployeeModal } from "@/features/employees/employees";
+import { EmployeeLevels, employeeFullName, employeePosition, employeesRepositoryProvider, RemoveEmployeeModal } from "@/features/employees/employees";
 import { ArrowLeft, Building2, EditIcon, Hash, IdCard, ShieldCheck, Trash2, User, UserMinus } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
@@ -108,8 +108,7 @@ export function ShowEmployee() {
         const rows: Row[] = [
             { icon: <Hash className="h-4 w-4" />, label: 'Código', value: data.pin },
             { icon: <User className="h-4 w-4" />, label: 'Nombres', value: data.name },
-            { icon: <User className="h-4 w-4" />, label: 'Apellidos', value: data.last_name || '—' },
-            { icon: <IdCard className="h-4 w-4" />, label: 'Posición', value: data.position_id ? data.position : 'Sin posición asignada' },
+            { icon: <IdCard className="h-4 w-4" />, label: 'Posición', value: employeePosition(data) ?? '—' },
             { icon: <Building2 className="h-4 w-4" />, label: 'Departamento', value: data.department || '—' },
             { icon: <ShieldCheck className="h-4 w-4" />, label: 'Credencial', value: hasPhoto ? 'Habilitada' : 'Deshabilitada' },
         ];

@@ -69,7 +69,7 @@ export function ShowInactiveEmployee() {
         const rows: Row[] = [
             { icon: <Hash className="h-4 w-4" />, label: 'PIN', value: data.pin },
             { icon: <User className="h-4 w-4" />, label: 'Nombres', value: data.name },
-            { icon: <IdCard className="h-4 w-4" />, label: 'Apellidos', value: data.last_name || '—' },
+            { icon: <IdCard className="h-4 w-4" />, label: 'Posición', value: data.last_name || '—' },
             { icon: <Building2 className="h-4 w-4" />, label: 'Departamento', value: data.department || '—' },
             { icon: <CalendarX className="h-4 w-4" />, label: 'Fecha de baja', value: formatDate(data.leave_date) },
         ];

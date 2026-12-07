@@ -1,10 +1,11 @@
 import { CustomFilledButton, Spinner, TextFormField, Title, useNotification } from "@/features/shared/shared";
 import {
-  DepartmentField, PositionField, ScheduledAtField, TaskAccessLevelsField,
+  DepartmentField, ScheduledAtField, TaskAccessLevelsField,
   emptyTaskForm, isPlanificationClosed, scheduleBounds, taskDateToInput, taskEditableFields, taskTypeLabels, tasksRepositoryProvider, toUpdateTaskPayload, useTaskCatalogs,
   type TaskForm, type UpdateTaskPayload
 } from "@/features/tasks/tasks";
 import { planificationLabel, planificationsRepositoryProvider } from "@/features/planifications/planifications";
+import { PositionTextField } from "@/features/positions/positions";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ export function UpdateTask() {
     queryFn: () => tasksRepositoryProvider.getTaskById(id)
   });
 
-  const { departments, levels, positions } = useTaskCatalogs();
+  const { departments, levels } = useTaskCatalogs();
 
   const { data: planifications } = useQuery({
     queryKey: ['getPlanifications', 0, PLANIFICATIONS_LIMIT, ''],
@@ -58,7 +59,7 @@ export function UpdateTask() {
     }
   });
 
-  // El payload guarda el código del departamento y los IDs de niveles; la posición no viene por ID, así que se deja en "mantener actual"
+  // El payload guarda el código del departamento, los IDs de niveles y la posición como texto (lastName en altas, position en movimientos)
   useEffect(() => {
     if (task && departments) {
       const { payload } = task;
@@ -68,13 +69,14 @@ export function UpdateTask() {
         scheduled_at: taskDateToInput(task.scheduled_at),
         name: String(payload.name ?? ''),
         lastName: String(payload.lastName ?? ''),
+        position: String(payload.position ?? ''),
         auth_dept_id: departments.find(department => department.code === payload.deptCode)?.id ?? '',
         accLevelIds: String(payload.accLevelIds ?? '').split(',').filter(Boolean)
       }, { keepDirtyValues: true });
     }
   }, [task, departments, reset]);
 
-  if (isLoading || !departments || !levels || !positions) return <Spinner />
+  if (isLoading || !departments || !levels) return <Spinner />
   if (task) {
     const fields = taskEditableFields[task.type];
     const pending = task.status === 'pendiente';
@@ -139,19 +141,12 @@ export function UpdateTask() {
                 errorMessage={errors.name?.message}
               />
 
-              <TextFormField<TaskForm>
-                label="Apellidos"
-                name="lastName"
-                placeholder="Apellidos del empleado"
-                register={register}
-                type="text"
-                validation={{ required: 'Los apellidos son requeridos' }}
-                errorMessage={errors.lastName?.message}
-              />
+              {/* En el alta la posición se edita con lastName */}
+              <PositionTextField<TaskForm> name="lastName" register={register} errorMessage={errors.lastName?.message} optional={!task.payload.lastName} />
             </div>
           )}
 
-          {fields.includes('position_id') && <PositionField register={register} errors={errors} items={positions} optional />}
+          {fields.includes('position') && <PositionTextField<TaskForm> name="position" register={register} errorMessage={errors.position?.message} optional={!task.payload.position} />}
           {fields.includes('auth_dept_id') && <DepartmentField register={register} errors={errors} items={departments} optional />}
           {fields.includes('accLevelIds') && <TaskAccessLevelsField register={register} errors={errors} items={levels} />}
 

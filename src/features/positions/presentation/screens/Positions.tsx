@@ -56,7 +56,6 @@ export function Positions() {
             <Thead>
               <Th text="Código" />
               <Th text="Nombre" />
-              <Th text="Empleado asignado" />
               <Th text="Acciones" />
             </Thead>
 
@@ -65,13 +64,11 @@ export function Positions() {
                 <Tr key={position.id}>
                   <Td>{position.code}</Td>
                   <Td>{position.name}</Td>
-                  <Td>{position.employee ?? '—'}</Td>
                   <Td>
                     <ActionsMenu
                       items={[
                         { label: 'Ver', icon: <EyeIcon />, onClick: () => navigate(`/posiciones/${position.id}`) },
-                        // El backend no permite editar posiciones con un empleado asignado
-                        { label: 'Editar', icon: <EditIcon />, disabled: !!position.employee, onClick: () => navigate(`/posiciones/${position.id}/editar`) },
+                        { label: 'Editar', icon: <EditIcon />, onClick: () => navigate(`/posiciones/${position.id}/editar`) },
                       ]}
                     />
                   </Td>

@@ -20,7 +20,7 @@ export const taskStatusLabels: Record<TaskStatus, string> = {
 // Columnas que el backend lee de la primera hoja (desde la fila 2) según el tipo de carga.
 // Semana y año son opcionales (ambos o ninguno); si se indican, la tarea se asocia a esa planificación
 export const taskUploadTypes: { value: TaskUploadType; label: string; columns: string[] }[] = [
-    { value: 'creation', label: 'Altas', columns: ['Posición (opcional)', 'Código', 'Nombre', 'Código de departamento', 'Nivel de acceso', 'Fecha programada', 'Semana', 'Año'] },
+    { value: 'creation', label: 'Altas', columns: ['Código', 'Nombre', 'Posición', 'Código de departamento', 'Nivel de acceso', 'Fecha programada', 'Semana', 'Año'] },
     { value: 'movement', label: 'Movimientos', columns: ['Posición', 'Código', 'Código de departamento', 'Nivel de acceso', 'Fecha programada', 'Semana', 'Año'] },
     { value: 'inactivate', label: 'Bajas', columns: ['Código', 'Fecha programada', 'Tipo de baja (PERMANENTE / TEMPORAL)', 'Semana', 'Año'] }
 ];
@@ -30,7 +30,7 @@ export const taskFieldLabels: Record<string, string> = {
     pin: 'PIN',
     code: 'Código',
     name: 'Nombres',
-    lastName: 'Apellidos',
+    lastName: 'Posición',
     position: 'Posición',
     department: 'Departamento',
     deptCode: 'Código de departamento',
@@ -73,8 +73,8 @@ export const isPlanificationClosed = (planification: Pick<TaskPlanificationRef, 
 
 // Campos de PATCH /tasks/:id que aplican a cada tipo (además de planification_id y scheduled_at)
 export const taskEditableFields: Record<TaskType, (keyof UpdateTaskPayload)[]> = {
-    alta: ['position_id', 'auth_dept_id', 'accLevelIds', 'name', 'lastName'],
-    movimiento: ['position_id', 'auth_dept_id', 'accLevelIds'],
+    alta: ['auth_dept_id', 'accLevelIds', 'name', 'lastName'],
+    movimiento: ['position', 'auth_dept_id', 'accLevelIds'],
     baja: []
 };
 
@@ -85,8 +85,6 @@ export const toCreationTaskPayload = (form: TaskForm, planificationId?: string):
     pin: form.pin.trim(),
     name: form.name.trim(),
     lastName: form.lastName.trim(),
-    // Vacío = sin posición; se omite del body
-    position_id: form.position_id || undefined,
     auth_dept_id: form.auth_dept_id,
     accLevelIds: joinLevels(form.accLevelIds),
     scheduled_at: form.scheduled_at,
@@ -96,7 +94,7 @@ export const toCreationTaskPayload = (form: TaskForm, planificationId?: string):
 export const toMovementTaskPayload = (form: TaskForm, planificationId?: string): MovementTaskPayload => ({
     planification_id: planificationId,
     pin: form.pin.trim(),
-    position_id: form.position_id,
+    position: form.position.trim(),
     auth_dept_id: form.auth_dept_id,
     accLevelIds: joinLevels(form.accLevelIds),
     scheduled_at: form.scheduled_at
@@ -114,7 +112,7 @@ export const toUpdateTaskPayload = (form: TaskForm, type: TaskType, dirty: Parti
     const values: UpdateTaskPayload = {
         planification_id: form.planification_id,
         scheduled_at: form.scheduled_at,
-        position_id: form.position_id,
+        position: form.position.trim(),
         auth_dept_id: form.auth_dept_id,
         accLevelIds: joinLevels(form.accLevelIds),
         name: form.name.trim(),
@@ -133,7 +131,7 @@ export const emptyTaskForm: TaskForm = {
     pin: '',
     name: '',
     lastName: '',
-    position_id: '',
+    position: '',
     auth_dept_id: '',
     accLevelIds: [],
     inactivationType: 'PERMANENTE',

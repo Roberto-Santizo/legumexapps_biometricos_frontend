@@ -5,9 +5,6 @@ import { TaskStatusSchema, TaskTypeSchema } from "@/features/tasks/tasks";
 export const DashboardSummarySchema = z.object({
     employees_total: z.number(),
     departments_total: z.number(),
-    positions_total: z.number(),
-    positions_occupied: z.number(),
-    positions_vacant: z.number(),
     transactions_today: z.number(),
     employees_marked_today: z.number(),
     tasks_pending: z.number(),
@@ -19,25 +16,11 @@ export const DashboardSummarySchema = z.object({
 // GET /dashboard/employees: by_department incluye departamentos sin empleados, orden descendente
 export const DashboardEmployeesSchema = z.object({
     total: z.number(),
-    with_position: z.number(),
-    without_position: z.number(),
     by_department: z.array(z.object({
         dept_id: z.string(),
         code: z.string(),
         name: z.string(),
         total: z.number()
-    }))
-});
-
-// GET /dashboard/positions: vacant_list trae como máximo 50 posiciones
-export const DashboardPositionsSchema = z.object({
-    total: z.number(),
-    occupied: z.number(),
-    vacant: z.number(),
-    vacant_list: z.array(z.object({
-        id: z.string(),
-        code: z.string(),
-        name: z.string()
     }))
 });
 

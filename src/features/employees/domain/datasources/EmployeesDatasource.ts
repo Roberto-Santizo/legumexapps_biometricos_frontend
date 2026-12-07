@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from "@/features/shared/shared";
+import type { BufferResponse, PaginatedResponse } from "@/features/shared/shared";
 import type { Employee, EmployeeLevel, EmployeeListItem, EmployeePayload, EmployeesFilters, UpdateEmployeePayload } from "@/features/employees/employees";
 
 export abstract class EmployeesDatasource {
@@ -10,4 +10,5 @@ export abstract class EmployeesDatasource {
     abstract inactiveEmployee(id: string): Promise<string>;
     abstract updateEmployeePhoto(pin: string, file: File): Promise<string>;
     abstract removeEmployee(pin: string): Promise<string>;
+    abstract exportEmployees(): Promise<BufferResponse>;
 }

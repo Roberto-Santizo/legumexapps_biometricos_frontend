@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from "@/features/shared/shared";
+import type { BufferResponse, PaginatedResponse } from "@/features/shared/shared";
 import type { Employee, EmployeeLevel, EmployeeListItem, EmployeePayload, EmployeesFilters, EmployeesRepository, UpdateEmployeePayload } from "@/features/employees/employees";
 
 export class EmployeesProvider {
@@ -34,5 +34,9 @@ export class EmployeesProvider {
 
     removeEmployee(pin: string): Promise<string> {
         return this.repository.removeEmployee(pin);
+    }
+
+    exportEmployees(): Promise<BufferResponse> {
+        return this.repository.exportEmployees();
     }
 }

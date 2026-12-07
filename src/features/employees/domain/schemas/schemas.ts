@@ -1,15 +1,15 @@
 import { z } from "zod";
 import { PaginatedResponseSchema } from "@/features/shared/shared";
 
-// GET /employees y GET /employees/:id devuelven una vista resumida con el departamento y la posición ya resueltos
+// GET /employees y GET /employees/:id devuelven una vista resumida con el departamento ya resuelto
 export const EmployeeListItemSchema = z.object({
     id: z.string(),
     name: z.string(),
-    last_name: z.string(),
+    // Posición del empleado (texto libre); en ZKBioAccess es el campo "apellidos"
+    last_name: z.string().nullish(),
     pin: z.coerce.string(),
-    // Código de la posición; "Sin posición asignada" cuando no tiene
-    position: z.string(),
-    position_id: z.string().nullish(),
+    // Se mantiene por compatibilidad: siempre igual a last_name
+    position: z.string().nullish(),
     createdBy: z.string().nullish(),
     updatedBy: z.string().nullish(),
     department: z.string(),
