@@ -1,7 +1,7 @@
-import { ActionsMenu, CustomFilledButton, FilterDrawer, LoadingData, Pagination, Table, Tbody, Td, Th, Thead, Title, Tr, usePagination } from "@/features/shared/shared";
+import { ActionsMenu, CustomFilledButton, downloadBufferFile, ExportButton, FilterDrawer, LoadingData, Pagination, Table, Tbody, Td, Th, Thead, Title, Tr, useNotification, usePagination } from "@/features/shared/shared";
 import { EditIcon, EyeIcon, PlusIcon } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { departmentsRepositoryProvider } from "@/features/departments/departments";
 
 export function Departments() {
@@ -14,6 +14,18 @@ export function Departments() {
   const { data, isLoading } = useQuery({
     queryKey: ['getDepartments', page, rowsPerPage, name, code],
     queryFn: () => departmentsRepositoryProvider.getDepartments(page, rowsPerPage, { name, code })
+  });
+
+  const notification = useNotification();
+  const { mutate: exportDepartments, isPending: isExporting } = useMutation({
+    mutationFn: () => departmentsRepositoryProvider.exportDepartments(),
+    onSuccess: (file) => {
+      downloadBufferFile(file, `Departamentos_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      notification.success('Departamentos exportados correctamente');
+    },
+    onError: (err) => {
+      notification.error(err.message);
+    }
   });
 
   return (
@@ -30,12 +42,20 @@ export function Departments() {
           setSearchParams={setSearchParams}
         />
 
-        <CustomFilledButton
-          label="Crear Departamento"
-          type="button"
-          icon={<PlusIcon className="text-white" />}
-          onClick={() => navigate('/departamentos/crear')}
-        />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <ExportButton
+            label="Exportar Departamentos"
+            onClick={() => exportDepartments()}
+            loading={isExporting}
+          />
+
+          <CustomFilledButton
+            label="Crear Departamento"
+            type="button"
+            icon={<PlusIcon className="text-white" />}
+            onClick={() => navigate('/departamentos/crear')}
+          />
+        </div>
       </div>
 
       {isLoading && <LoadingData />}

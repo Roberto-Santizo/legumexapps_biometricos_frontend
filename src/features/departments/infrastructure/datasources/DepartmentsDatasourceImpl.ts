@@ -1,4 +1,4 @@
-import { getApiErrorMessage, setQueryParams, type PaginatedResponse } from '@/features/shared/shared';
+import { BufferResponseSchema, getApiErrorMessage, setQueryParams, type BufferResponse, type PaginatedResponse } from '@/features/shared/shared';
 import { type AxiosInstance } from 'axios';
 import { DepartmentSchema, DepartmentsDatasource, DepartmentsSchema, type Department, type DepartmentForm, type DepartmentsFilters, type UpdateDepartmentForm } from '@/features/departments/departments';
 
@@ -76,6 +76,23 @@ export class DepartmentsDatasourceImpl implements DepartmentsDatasource {
             const url = `/auth-department/${id}`;
             await this.api.delete(url);
             return 'Departamento eliminado correctamente';
+        } catch (error) {
+            throw new Error(getApiErrorMessage(error, "Error no controlado"), { cause: error });
+        }
+    }
+
+    // POST /auth-department/exportDepartments devuelve el Excel (código y nombre de todos los departamentos) como Buffer serializado en JSON
+    async exportDepartments(): Promise<BufferResponse> {
+        try {
+            const url = '/auth-department/exportDepartments';
+            const { data } = await this.api.post(url);
+            const response = BufferResponseSchema.safeParse(data);
+
+            if (response.success) {
+                return response.data;
+            }
+
+            throw new Error("Archivo no válido");
         } catch (error) {
             throw new Error(getApiErrorMessage(error, "Error no controlado"), { cause: error });
         }

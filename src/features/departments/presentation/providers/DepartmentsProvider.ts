@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from "@/features/shared/shared";
+import type { BufferResponse, PaginatedResponse } from "@/features/shared/shared";
 import type { Department, DepartmentForm, DepartmentsFilters, DepartmentsRepository, UpdateDepartmentForm } from "@/features/departments/departments";
 
 export class DepartmentsProvider {
@@ -22,5 +22,9 @@ export class DepartmentsProvider {
 
     deleteDepartmentById(id: string): Promise<string> {
         return this.repository.deleteDepartmentById(id);
+    }
+
+    exportDepartments(): Promise<BufferResponse> {
+        return this.repository.exportDepartments();
     }
 }

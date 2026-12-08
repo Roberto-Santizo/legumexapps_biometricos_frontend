@@ -1,6 +1,7 @@
 export * from './TextFormField';
 export * from './PasswordFormField';
 export * from './CustomFilledButton';
+export * from './ExportButton';
 export * from './CustomHeader';
 export * from './CustomSideBar';
 export * from './CustomNavLink';
