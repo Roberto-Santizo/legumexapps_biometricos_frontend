@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from "@/features/shared/shared";
+import type { BufferResponse, PaginatedResponse } from "@/features/shared/shared";
 import type { Department, DepartmentForm, DepartmentsFilters, UpdateDepartmentForm } from "@/features/departments/departments";
 
 export abstract class DepartmentsRepository {
@@ -7,4 +7,5 @@ export abstract class DepartmentsRepository {
     abstract getDepartmentById(id: string): Promise<Department>;
     abstract updateDepartmentById(payload: UpdateDepartmentForm, id: string): Promise<string>;
     abstract deleteDepartmentById(id: string): Promise<string>;
+    abstract exportDepartments(): Promise<BufferResponse>;
 }

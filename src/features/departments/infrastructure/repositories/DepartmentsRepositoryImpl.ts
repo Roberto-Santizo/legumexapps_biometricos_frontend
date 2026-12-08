@@ -1,4 +1,4 @@
-import type { PaginatedResponse } from "@/features/shared/shared";
+import type { BufferResponse, PaginatedResponse } from "@/features/shared/shared";
 import { DepartmentsDatasource, DepartmentsRepository, type Department, type DepartmentForm, type DepartmentsFilters, type UpdateDepartmentForm } from '@/features/departments/departments';
 
 export class DepartmentsRepositoryImpl implements DepartmentsRepository {
@@ -22,5 +22,9 @@ export class DepartmentsRepositoryImpl implements DepartmentsRepository {
 
     deleteDepartmentById(id: string): Promise<string> {
         return this.datasource.deleteDepartmentById(id);
+    }
+
+    exportDepartments(): Promise<BufferResponse> {
+        return this.datasource.exportDepartments();
     }
 }
