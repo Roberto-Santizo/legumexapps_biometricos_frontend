@@ -1,5 +1,5 @@
-import { ActionsMenu, CustomFilledButton, downloadBufferFile, FilterDrawer, LoadingData, Pagination, Table, Tbody, Td, Th, Thead, Title, Tr, useNotification, usePagination } from "@/features/shared/shared";
-import { EditIcon, EyeIcon, FileSpreadsheet, PlusIcon } from "lucide-react";
+import { ActionsMenu, CustomFilledButton, downloadBufferFile, ExportButton, FilterDrawer, LoadingData, Pagination, Table, Tbody, Td, Th, Thead, Title, Tr, useNotification, usePagination } from "@/features/shared/shared";
+import { EditIcon, EyeIcon, PlusIcon } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { departmentsRepositoryProvider } from "@/features/departments/departments";
@@ -43,12 +43,9 @@ export function Departments() {
         />
 
         <div className="flex flex-col gap-3 sm:flex-row">
-          <CustomFilledButton
+          <ExportButton
             label="Exportar Departamentos"
-            type="button"
-            icon={<FileSpreadsheet className="h-4 w-4 text-white" />}
             onClick={() => exportDepartments()}
-            disabled={isExporting}
             loading={isExporting}
           />
 
