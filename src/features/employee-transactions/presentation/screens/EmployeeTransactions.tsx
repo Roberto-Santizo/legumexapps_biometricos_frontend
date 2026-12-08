@@ -5,8 +5,6 @@ import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { employeeTransactionsRepositoryProvider, TransactionsReportForm, type EmployeeTransactionsFilters } from "@/features/employee-transactions/employee-transactions";
 
-const formatDate = (value?: string | null) => value ? new Date(value).toLocaleString('es-GT') : '—';
-
 const FILTER_KEYS = ['pin', 'name', 'last_name', 'dept_code', 'dept_name', 'event_time'] as const;
 
 export function EmployeeTransactions() {
@@ -68,7 +66,7 @@ export function EmployeeTransactions() {
                   <Td>{transaction.last_name || '—'}</Td>
                   <Td>{transaction.dept_name || '—'}</Td>
                   <Td>{transaction.dev_alias || '—'}</Td>
-                  <Td>{formatDate(transaction.event_time)}</Td>
+                  <Td>{transaction.event_time}</Td>
                 </Tr>
               ))}
             </Tbody>
