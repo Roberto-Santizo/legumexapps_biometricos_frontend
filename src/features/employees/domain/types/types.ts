@@ -40,5 +40,7 @@ export type UpdateEmployeePayload = Omit<EmployeePayload, 'pin'>;
 export type EmployeesFilters = {
     name?: string;
     pin?: string;
+    // El backend guarda la posición del empleado en last_name
+    last_name?: string;
     auth_dept_id?: string;
 }

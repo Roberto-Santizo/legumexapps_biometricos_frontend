@@ -20,11 +20,12 @@ export function Employees() {
   const { page, rowsPerPage } = usePagination(searchParams);
   const name = searchParams.get('name') ?? '';
   const pin = searchParams.get('pin') ?? '';
+  const last_name = searchParams.get('last_name') ?? '';
   const auth_dept_id = searchParams.get('auth_dept_id') ?? '';
 
   const { data, isLoading } = useQuery({
-    queryKey: ['getEmployees', page, rowsPerPage, name, pin, auth_dept_id],
-    queryFn: () => employeesRepositoryProvider.getEmployees(page, rowsPerPage, { name, pin, auth_dept_id })
+    queryKey: ['getEmployees', page, rowsPerPage, name, pin, last_name, auth_dept_id],
+    queryFn: () => employeesRepositoryProvider.getEmployees(page, rowsPerPage, { name, pin, last_name, auth_dept_id })
   });
 
   // Etiqueta del chip y del buscador cuando el filtro viene en la URL
@@ -55,6 +56,8 @@ export function Employees() {
           fields={[
             { name: 'name', label: 'Nombre', placeholder: 'Buscar por nombre' },
             { name: 'pin', label: 'Código', placeholder: 'Buscar por código de empleado' },
+            // last_name del backend contiene la posición del empleado
+            { name: 'last_name', label: 'Posición del empleado', placeholder: 'Buscar por posición del empleado' },
             {
               name: 'auth_dept_id',
               label: 'Departamento',
