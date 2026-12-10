@@ -1,8 +1,8 @@
 import { CustomFilledButton, Spinner, ZoomablePhoto, useNotification, useRoles } from "@/features/shared/shared";
-import { DiscountAmount, employeeDiscountsRepositoryProvider, formatDiscountLongDate } from "@/features/employee-discounts/employee-discounts";
+import { DiscountAmount, discountPlaceLabel, employeeDiscountsRepositoryProvider, formatDiscountLongDate } from "@/features/employee-discounts/employee-discounts";
 import { FeatureRoles } from "@/features/auth/auth";
 import { employeeFullName, employeePosition, useEmployeeByPin } from "@/features/employees/employees";
-import { ArrowLeft, CalendarDays, EditIcon, Trash2 } from "lucide-react";
+import { ArrowLeft, Building2, CalendarDays, EditIcon, Trash2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -102,13 +102,20 @@ export function ShowEmployeeDiscount() {
             <DiscountAmount amount={data.amount} size="lg" className="mt-2" />
           </div>
 
-          <div className="flex items-center justify-center gap-2 px-6 py-5 text-sm text-slate-700 dark:text-gray-300">
-            <CalendarDays className="h-4 w-4 text-slate-400 dark:text-gray-500" aria-hidden />
-            <span>Fecha del descuento: <strong className="font-semibold">{formatDiscountLongDate(data.date)}</strong></span>
+          <div className="flex flex-col items-center justify-center gap-x-6 gap-y-2 px-6 py-5 text-sm text-slate-700 sm:flex-row dark:text-gray-300">
+            <span className="inline-flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-slate-400 dark:text-gray-500" aria-hidden />
+              <span>Fecha del descuento: <strong className="font-semibold">{formatDiscountLongDate(data.date)}</strong></span>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-slate-400 dark:text-gray-500" aria-hidden />
+              <strong className="font-semibold">{discountPlaceLabel(data.place)}</strong>
+            </span>
           </div>
         </article>
 
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-xs text-slate-500 sm:grid-cols-2 dark:text-gray-400">
+          <div className="flex gap-1.5 sm:col-span-2"><dt>Registrado por</dt><dd className="font-medium text-slate-700 dark:text-gray-300">{data.createdBy}</dd></div>
           <div className="flex gap-1.5"><dt>Registrado</dt><dd className="font-medium tabular-nums text-slate-700 dark:text-gray-300">{formatDateTime(data.createdAt)}</dd></div>
           <div className="flex gap-1.5 sm:justify-end"><dt>Actualizado</dt><dd className="font-medium tabular-nums text-slate-700 dark:text-gray-300">{formatDateTime(data.updatedAt)}</dd></div>
         </dl>

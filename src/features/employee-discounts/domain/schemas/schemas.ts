@@ -8,8 +8,12 @@ export const EmployeeDiscountSchema = z.object({
     // Algunas columnas decimal llegan como string; se normaliza a número
     amount: z.coerce.number(),
     date: z.string(),
+    // Planta: 1 = Tejar, 2 = Parramos
+    place: z.coerce.number(),
     createdAt: z.string(),
-    updatedAt: z.string()
+    updatedAt: z.string(),
+    // Nombre del usuario que registró el descuento
+    createdBy: z.string()
 });
 
 export const EmployeeDiscountsSchema = PaginatedResponseSchema(EmployeeDiscountSchema);

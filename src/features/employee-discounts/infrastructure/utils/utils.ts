@@ -3,6 +3,14 @@ import type { EmployeeDiscount, EmployeeDiscountForm, EmployeeDiscountPayload } 
 // El backend rechaza montos menores a 0.1
 export const MIN_DISCOUNT_AMOUNT = 0.1;
 
+// Plantas aceptadas por el backend en `place`
+export const DISCOUNT_PLACES = [
+    { value: 1, label: 'Planta Tejar' },
+    { value: 2, label: 'Planta Parramos' }
+] as const;
+
+export const discountPlaceLabel = (place: number) => DISCOUNT_PLACES.find(p => p.value === place)?.label ?? `Planta ${place}`;
+
 const currency = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Q1,234.50
@@ -39,17 +47,22 @@ export const parseDiscountAmount = (value: string) => {
 export const toDiscountPayload = (form: EmployeeDiscountForm): EmployeeDiscountPayload => ({
     code: form.code.trim(),
     amount: parseDiscountAmount(form.amount),
-    date: form.date
+    // Fecha vacía se omite: el backend usa la fecha actual y rechaza ""
+    ...(form.date ? { date: form.date } : {}),
+    place: Number(form.place)
 });
 
 export const toDiscountForm = (discount: EmployeeDiscount): EmployeeDiscountForm => ({
     code: discount.code,
     amount: discount.amount.toFixed(2),
-    date: discount.date.slice(0, 10)
+    date: discount.date.slice(0, 10),
+    place: String(discount.place)
 });
 
 export const emptyDiscountForm: EmployeeDiscountForm = {
     code: '',
     amount: '',
-    date: ''
+    date: '',
+    // Planta Tejar por defecto
+    place: String(DISCOUNT_PLACES[0].value)
 };

@@ -3,11 +3,11 @@ import { Hash, Search } from "lucide-react";
 import { DateFormField, SearchSelectFormField } from "@/features/shared/shared";
 import { useWatch, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { employeeFullName, searchEmployeeOptionsByName, useEmployeeByPin } from "@/features/employees/employees";
-import { DiscountAmount, EmployeeCodeField, SelectedDiscountEmployee, MIN_DISCOUNT_AMOUNT, formatDiscountLongDate, parseDiscountAmount, type EmployeeDiscountForm } from "@/features/employee-discounts/employee-discounts";
+import { DiscountAmount, EmployeeCodeField, SelectedDiscountEmployee, DISCOUNT_PLACES, MIN_DISCOUNT_AMOUNT, discountPlaceLabel, formatDiscountLongDate, parseDiscountAmount, type EmployeeDiscountForm } from "@/features/employee-discounts/employee-discounts";
 
 // Resumen en lenguaje claro de lo que verá el empleado
 function DiscountSummary({ control }: { control: Control<EmployeeDiscountForm> }) {
-  const [code, amountText, date] = useWatch({ control, name: ['code', 'amount', 'date'] });
+  const [code, amountText, date, place] = useWatch({ control, name: ['code', 'amount', 'date', 'place'] });
   const { data: employee } = useEmployeeByPin(code);
   const amount = parseDiscountAmount(amountText);
   const hasAmount = amountText !== '' && amount >= MIN_DISCOUNT_AMOUNT;
@@ -26,6 +26,7 @@ function DiscountSummary({ control }: { control: Control<EmployeeDiscountForm> }
       <p className="mt-2 text-sm text-slate-600 dark:text-gray-300">
         {name ? <>A <strong className="font-semibold text-slate-900 dark:text-gray-100">{name}</strong></> : 'Seleccione el trabajador'}
         {date ? <> · {formatDiscountLongDate(date)}</> : ''}
+        {place ? <> · {discountPlaceLabel(Number(place))}</> : ''}
       </p>
     </section>
   )
@@ -93,6 +94,30 @@ export function Form({ register, control, errors }: Props) {
         )}
         <SelectedDiscountEmployee pin={code} />
       </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Planta</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {DISCOUNT_PLACES.map(place => (
+            <label
+              key={place.value}
+              className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition has-checked:border-blue-500 has-checked:bg-blue-50 has-checked:text-blue-800 has-focus-visible:ring-2 has-focus-visible:ring-blue-500 dark:has-checked:bg-blue-950/40 dark:has-checked:text-blue-200 ${errors.place
+                ? 'border-red-400 text-gray-700 dark:text-gray-300'
+                : 'border-slate-200 text-gray-700 hover:border-slate-300 dark:border-gray-700 dark:text-gray-300'}`}
+            >
+              <input
+                type="radio"
+                value={String(place.value)}
+                className="accent-blue-600"
+                aria-invalid={!!errors.place}
+                {...register('place', { required: 'La planta es requerida' })}
+              />
+              {place.label}
+            </label>
+          ))}
+        </div>
+        <p className="text-red-400 text-xs">{errors.place?.message}</p>
+      </fieldset>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">

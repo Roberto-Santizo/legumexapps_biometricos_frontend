@@ -1,5 +1,5 @@
 import { CustomFilledButton, DateFormField, downloadBufferFile, useNotification } from "@/features/shared/shared";
-import { employeeDiscountsRepositoryProvider, type DiscountsReportPayload } from "@/features/employee-discounts/employee-discounts";
+import { DISCOUNT_PLACES, employeeDiscountsRepositoryProvider, type DiscountsReportFormValues, type DiscountsReportPayload } from "@/features/employee-discounts/employee-discounts";
 import { FileSpreadsheet } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
@@ -30,10 +30,12 @@ export function DiscountsReportForm({ onGenerated }: Props) {
     register,
     getValues,
     formState: { errors }
-  } = useForm<DiscountsReportPayload>({
+  } = useForm<DiscountsReportFormValues>({
     defaultValues: {
       start_date: toDateInput(new Date(today.getTime() - DEFAULT_RANGE_DAYS * DAY_MS)),
-      end_date: toDateInput(today)
+      end_date: toDateInput(today),
+      // Vacío = todas las plantas
+      place: ''
     }
   });
 
@@ -50,7 +52,7 @@ export function DiscountsReportForm({ onGenerated }: Props) {
   });
 
   return (
-    <form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit((payload) => mutate(payload))}>
+    <form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit(({ place, ...dates }) => mutate({ ...dates, ...(place ? { place: Number(place) } : {}) }))}>
       <p className="text-sm text-slate-500 dark:text-gray-400">
         Se descargará un archivo Excel con los descuentos del rango seleccionado. El rango no puede superar una semana.
       </p>
@@ -79,6 +81,16 @@ export function DiscountsReportForm({ onGenerated }: Props) {
             }
           }}
         />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="report-place" className="text-sm font-medium text-gray-700 dark:text-gray-300">Planta</label>
+        <select id="report-place" className="text_form_field" {...register('place')}>
+          <option value="">Todas las plantas</option>
+          {DISCOUNT_PLACES.map(place => (
+            <option key={place.value} value={String(place.value)}>{place.label}</option>
+          ))}
+        </select>
       </div>
 
       <CustomFilledButton

@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { FeatureRoles } from "@/features/auth/auth";
-import { DiscountAmount, DiscountEmployee, DiscountsReportForm, employeeDiscountsRepositoryProvider, formatDiscountDate } from "@/features/employee-discounts/employee-discounts";
+import { DiscountAmount, DiscountEmployee, DiscountsReportForm, DISCOUNT_PLACES, discountPlaceLabel, employeeDiscountsRepositoryProvider, formatDiscountDate } from "@/features/employee-discounts/employee-discounts";
 
-const FILTERS = ['code', 'date'] as const;
+const FILTERS = ['code', 'date', 'place'] as const;
+
+const PLACE_OPTIONS = DISCOUNT_PLACES.map(place => ({ value: String(place.value), label: place.label }));
 
 export function EmployeeDiscounts() {
   const navigate = useNavigate();
@@ -31,6 +33,7 @@ export function EmployeeDiscounts() {
           fields={[
             { name: 'code', label: 'Código del trabajador', placeholder: 'Buscar por código' },
             { name: 'date', label: 'Fecha del descuento', type: 'date' },
+            { name: 'place', label: 'Planta', placeholder: 'Todas las plantas', options: PLACE_OPTIONS },
           ]}
           searchParams={searchParams}
           setSearchParams={setSearchParams}
@@ -60,6 +63,7 @@ export function EmployeeDiscounts() {
             <Thead>
               <Th text="Trabajador" />
               <Th text="Fecha" />
+              <Th text="Planta" />
               <Th text="Monto descontado" />
               <Th text="Acciones" />
             </Thead>
@@ -69,6 +73,7 @@ export function EmployeeDiscounts() {
                 <Tr key={discount.id}>
                   <Td><DiscountEmployee pin={discount.code} /></Td>
                   <Td><span className="tabular-nums">{formatDiscountDate(discount.date)}</span></Td>
+                  <Td>{discountPlaceLabel(discount.place)}</Td>
                   <Td><DiscountAmount amount={discount.amount} /></Td>
                   <Td>
                     <ActionsMenu
