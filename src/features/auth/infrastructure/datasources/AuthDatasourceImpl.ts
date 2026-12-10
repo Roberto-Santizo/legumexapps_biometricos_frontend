@@ -8,7 +8,8 @@ export class AuthDatasourceImpl implements AuthDatasource {
     async checkStatus(): Promise<AuthUser> {
         try {
             const url = '/auth/check-status';
-            const { data } = await this.api.get(url);
+            // Timeout para no quedar cargando indefinidamente si el backend no responde
+            const { data } = await this.api.get(url, { timeout: 15000 });
             const response = AuthUserSchema.safeParse(data);
             if (response.success) {
                 return response.data;
